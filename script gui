@@ -1,0 +1,845 @@
+-- hunter's script gui
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+local LocalPlayer = Players.LocalPlayer
+
+local CONFIG = {
+    ToggleKey = nil,
+    UIToggleKey = nil,
+    NpcTpKey = nil,
+    AttackDelay = 0.001,
+    Range = 2000,
+    HitPlayers = true,
+    HitNPCs = true,
+}
+
+-- ============================================================
+-- gui parent
+-- ============================================================
+local function getGuiParent()
+    if typeof(gethui) == "function" then return gethui() end
+    local ok, cg = pcall(function() return game:GetService("CoreGui") end)
+    if ok and cg then return cg end
+    return LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "HunterScriptGui"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = getGuiParent()
+
+-- ============================================================
+-- main frame
+-- ============================================================
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 280, 0, 520)
+frame.Position = UDim2.new(0.5, -140, 0, 24)
+frame.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+frame.BorderSizePixel = 0
+frame.ClipsDescendants = true
+frame.Parent = gui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+
+local fs = Instance.new("UIStroke", frame)
+fs.Color = Color3.fromRGB(28, 28, 28)
+fs.Thickness = 1
+
+-- title bar
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(1, 0, 0, 32)
+bar.BackgroundColor3 = Color3.fromRGB(13, 13, 13)
+bar.BorderSizePixel = 0
+bar.Parent = frame
+
+local titleLbl = Instance.new("TextLabel")
+titleLbl.Size = UDim2.new(1, -70, 1, 0)
+titleLbl.Position = UDim2.new(0, 12, 0, 0)
+titleLbl.BackgroundTransparency = 1
+titleLbl.TextColor3 = Color3.fromRGB(200, 200, 200)
+titleLbl.Font = Enum.Font.Gotham
+titleLbl.TextSize = 13
+titleLbl.Text = "hunter's script gui"
+titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+titleLbl.Parent = bar
+
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 20, 0, 20)
+minimizeBtn.Position = UDim2.new(1, -50, 0.5, -10)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+minimizeBtn.TextColor3 = Color3.fromRGB(100, 100, 100)
+minimizeBtn.Font = Enum.Font.Gotham
+minimizeBtn.TextSize = 14
+minimizeBtn.Text = "−"
+minimizeBtn.BorderSizePixel = 0
+minimizeBtn.Parent = bar
+Instance.new("UICorner", minimizeBtn).CornerRadius = UDim.new(0, 4)
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 20, 0, 20)
+closeBtn.Position = UDim2.new(1, -27, 0.5, -10)
+closeBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+closeBtn.TextColor3 = Color3.fromRGB(100, 100, 100)
+closeBtn.Font = Enum.Font.Gotham
+closeBtn.TextSize = 11
+closeBtn.Text = "x"
+closeBtn.BorderSizePixel = 0
+closeBtn.Parent = bar
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
+
+local sep = Instance.new("Frame")
+sep.Size = UDim2.new(1, 0, 0, 1)
+sep.Position = UDim2.new(0, 0, 0, 32)
+sep.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+sep.BorderSizePixel = 0
+sep.Parent = frame
+
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, 0, 1, -32)
+content.Position = UDim2.new(0, 0, 0, 32)
+content.BackgroundTransparency = 1
+content.Parent = frame
+
+-- Kill Aura
+local kaSection = Instance.new("TextLabel")
+kaSection.Size = UDim2.new(1, -22, 0, 20)
+kaSection.Position = UDim2.new(0, 11, 0, 10)
+kaSection.BackgroundTransparency = 1
+kaSection.Text = "kill aura"
+kaSection.TextColor3 = Color3.fromRGB(160, 160, 160)
+kaSection.Font = Enum.Font.Gotham
+kaSection.TextSize = 12
+kaSection.TextXAlignment = Enum.TextXAlignment.Left
+kaSection.Parent = content
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(1, -22, 0, 30)
+toggleBtn.Position = UDim2.new(0, 11, 0, 33)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+toggleBtn.TextColor3 = Color3.fromRGB(210, 210, 210)
+toggleBtn.Font = Enum.Font.Gotham
+toggleBtn.TextSize = 12
+toggleBtn.Text = "on"
+toggleBtn.BorderSizePixel = 0
+toggleBtn.Parent = content
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 6)
+local ts = Instance.new("UIStroke", toggleBtn); ts.Color = Color3.fromRGB(50, 50, 50); ts.Thickness = 1
+
+-- Flight
+local flightSection = Instance.new("TextLabel")
+flightSection.Size = UDim2.new(1, -22, 0, 20)
+flightSection.Position = UDim2.new(0, 11, 0, 73)
+flightSection.BackgroundTransparency = 1
+flightSection.Text = "flight"
+flightSection.TextColor3 = Color3.fromRGB(160, 160, 160)
+flightSection.Font = Enum.Font.Gotham
+flightSection.TextSize = 12
+flightSection.TextXAlignment = Enum.TextXAlignment.Left
+flightSection.Parent = content
+
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(0, 85, 0, 30)
+speedLabel.Position = UDim2.new(0, 11, 0, 96)
+speedLabel.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+speedLabel.Text = "flight speed"
+speedLabel.TextColor3 = Color3.fromRGB(160, 160, 160)
+speedLabel.Font = Enum.Font.Gotham
+speedLabel.TextSize = 12
+speedLabel.Parent = content
+Instance.new("UICorner", speedLabel).CornerRadius = UDim.new(0, 6)
+
+local speedContainer = Instance.new("Frame")
+speedContainer.Size = UDim2.new(0, 155, 0, 30)
+speedContainer.Position = UDim2.new(0, 102, 0, 96)
+speedContainer.BackgroundTransparency = 1
+speedContainer.Parent = content
+
+local mine = Instance.new("TextButton")
+mine.Size = UDim2.new(0, 40, 1, 0); mine.Position = UDim2.new(0, 0, 0, 0)
+mine.BackgroundColor3 = Color3.fromRGB(15, 15, 15); mine.Text = "-"
+mine.TextColor3 = Color3.fromRGB(210, 210, 210); mine.Font = Enum.Font.Gotham; mine.TextSize = 18
+mine.BorderSizePixel = 0; mine.Parent = speedContainer
+Instance.new("UICorner", mine).CornerRadius = UDim.new(0, 6)
+
+local speedLbl = Instance.new("TextLabel")
+speedLbl.Size = UDim2.new(0, 50, 1, 0); speedLbl.Position = UDim2.new(0, 46, 0, 0)
+speedLbl.BackgroundColor3 = Color3.fromRGB(11, 11, 11); speedLbl.Text = "1"
+speedLbl.TextColor3 = Color3.fromRGB(210, 210, 210); speedLbl.Font = Enum.Font.Gotham; speedLbl.TextSize = 16
+speedLbl.Parent = speedContainer
+Instance.new("UICorner", speedLbl).CornerRadius = UDim.new(0, 6)
+
+local plus = Instance.new("TextButton")
+plus.Size = UDim2.new(0, 40, 1, 0); plus.Position = UDim2.new(0, 102, 0, 0)
+plus.BackgroundColor3 = Color3.fromRGB(15, 15, 15); plus.Text = "+"
+plus.TextColor3 = Color3.fromRGB(210, 210, 210); plus.Font = Enum.Font.Gotham; plus.TextSize = 18
+plus.BorderSizePixel = 0; plus.Parent = speedContainer
+Instance.new("UICorner", plus).CornerRadius = UDim.new(0, 6)
+
+local flightToggleBtn = Instance.new("TextButton")
+flightToggleBtn.Size = UDim2.new(1, -22, 0, 30)
+flightToggleBtn.Position = UDim2.new(0, 11, 0, 135)
+flightToggleBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+flightToggleBtn.TextColor3 = Color3.fromRGB(210, 210, 210)
+flightToggleBtn.Font = Enum.Font.Gotham
+flightToggleBtn.TextSize = 12
+flightToggleBtn.Text = "start flight"
+flightToggleBtn.BorderSizePixel = 0
+flightToggleBtn.Parent = content
+Instance.new("UICorner", flightToggleBtn).CornerRadius = UDim.new(0, 6)
+local fts = Instance.new("UIStroke", flightToggleBtn); fts.Color = Color3.fromRGB(50, 50, 50); fts.Thickness = 1
+
+-- NPC TP
+local npcSection = Instance.new("TextLabel")
+npcSection.Size = UDim2.new(1, -22, 0, 20)
+npcSection.Position = UDim2.new(0, 11, 0, 175)
+npcSection.BackgroundTransparency = 1
+npcSection.Text = "npc tp"
+npcSection.TextColor3 = Color3.fromRGB(160, 160, 160)
+npcSection.Font = Enum.Font.Gotham
+npcSection.TextSize = 12
+npcSection.TextXAlignment = Enum.TextXAlignment.Left
+npcSection.Parent = content
+
+local npcToggleBtn = Instance.new("TextButton")
+npcToggleBtn.Size = UDim2.new(1, -22, 0, 30)
+npcToggleBtn.Position = UDim2.new(0, 11, 0, 198)
+npcToggleBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+npcToggleBtn.TextColor3 = Color3.fromRGB(210, 210, 210)
+npcToggleBtn.Font = Enum.Font.Gotham
+npcToggleBtn.TextSize = 12
+npcToggleBtn.Text = "off"
+npcToggleBtn.BorderSizePixel = 0
+npcToggleBtn.Parent = content
+Instance.new("UICorner", npcToggleBtn).CornerRadius = UDim.new(0, 6)
+local npcTs = Instance.new("UIStroke", npcToggleBtn); npcTs.Color = Color3.fromRGB(50, 50, 50); npcTs.Thickness = 1
+
+local npcMode = "above"
+local npcModeLbl = Instance.new("TextButton")
+npcModeLbl.Size = UDim2.new(1, -22, 0, 28)
+npcModeLbl.Position = UDim2.new(0, 11, 0, 235)
+npcModeLbl.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+npcModeLbl.TextColor3 = Color3.fromRGB(210, 210, 210)
+npcModeLbl.Font = Enum.Font.Gotham
+npcModeLbl.TextSize = 12
+npcModeLbl.Text = "mode: above"
+npcModeLbl.BorderSizePixel = 0
+npcModeLbl.Parent = content
+Instance.new("UICorner", npcModeLbl).CornerRadius = UDim.new(0, 6)
+
+local npcDistance = 20
+local npcTweenEnabled = false
+local npcTweenSpeed = 0.8
+
+local distanceLabel = Instance.new("TextLabel")
+distanceLabel.Size = UDim2.new(0, 85, 0, 30)
+distanceLabel.Position = UDim2.new(0, 11, 0, 270)
+distanceLabel.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+distanceLabel.Text = "distance"
+distanceLabel.TextColor3 = Color3.fromRGB(160, 160, 160)
+distanceLabel.Font = Enum.Font.Gotham
+distanceLabel.TextSize = 12
+distanceLabel.Parent = content
+Instance.new("UICorner", distanceLabel).CornerRadius = UDim.new(0, 6)
+
+local distContainer = Instance.new("Frame")
+distContainer.Size = UDim2.new(0, 155, 0, 30)
+distContainer.Position = UDim2.new(0, 102, 0, 270)
+distContainer.BackgroundTransparency = 1
+distContainer.Parent = content
+
+local distMinus = Instance.new("TextButton")
+distMinus.Size = UDim2.new(0, 40, 1, 0); distMinus.Position = UDim2.new(0, 0, 0, 0)
+distMinus.BackgroundColor3 = Color3.fromRGB(15, 15, 15); distMinus.Text = "-"
+distMinus.TextColor3 = Color3.fromRGB(210, 210, 210); distMinus.Font = Enum.Font.Gotham; distMinus.TextSize = 18
+distMinus.BorderSizePixel = 0; distMinus.Parent = distContainer
+Instance.new("UICorner", distMinus).CornerRadius = UDim.new(0, 6)
+
+local distLbl = Instance.new("TextLabel")
+distLbl.Size = UDim2.new(0, 50, 1, 0); distLbl.Position = UDim2.new(0, 46, 0, 0)
+distLbl.BackgroundColor3 = Color3.fromRGB(11, 11, 11); distLbl.Text = tostring(npcDistance)
+distLbl.TextColor3 = Color3.fromRGB(210, 210, 210); distLbl.Font = Enum.Font.Gotham; distLbl.TextSize = 16
+distLbl.Parent = distContainer
+Instance.new("UICorner", distLbl).CornerRadius = UDim.new(0, 6)
+
+local distPlus = Instance.new("TextButton")
+distPlus.Size = UDim2.new(0, 40, 1, 0); distPlus.Position = UDim2.new(0, 102, 0, 0)
+distPlus.BackgroundColor3 = Color3.fromRGB(15, 15, 15); distPlus.Text = "+"
+distPlus.TextColor3 = Color3.fromRGB(210, 210, 210); distPlus.Font = Enum.Font.Gotham; distPlus.TextSize = 18
+distPlus.BorderSizePixel = 0; distPlus.Parent = distContainer
+Instance.new("UICorner", distPlus).CornerRadius = UDim.new(0, 6)
+
+-- Tween controls
+local tweenLabel = Instance.new("TextLabel")
+tweenLabel.Size = UDim2.new(0, 85, 0, 30)
+tweenLabel.Position = UDim2.new(0, 11, 0, 308)
+tweenLabel.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+tweenLabel.Text = "tween"
+tweenLabel.TextColor3 = Color3.fromRGB(160, 160, 160)
+tweenLabel.Font = Enum.Font.Gotham
+tweenLabel.TextSize = 12
+tweenLabel.Parent = content
+Instance.new("UICorner", tweenLabel).CornerRadius = UDim.new(0, 6)
+
+local tweenToggle = Instance.new("TextButton")
+tweenToggle.Size = UDim2.new(0, 60, 0, 30)
+tweenToggle.Position = UDim2.new(0, 102, 0, 308)
+tweenToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+tweenToggle.Text = "off"
+tweenToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+tweenToggle.Font = Enum.Font.Gotham
+tweenToggle.TextSize = 12
+tweenToggle.BorderSizePixel = 0
+tweenToggle.Parent = content
+Instance.new("UICorner", tweenToggle).CornerRadius = UDim.new(0, 6)
+
+local tweenSpeedLbl = Instance.new("TextLabel")
+tweenSpeedLbl.Size = UDim2.new(0, 85, 0, 20)
+tweenSpeedLbl.Position = UDim2.new(0, 11, 0, 345)
+tweenSpeedLbl.BackgroundTransparency = 1
+tweenSpeedLbl.Text = "tween speed"
+tweenSpeedLbl.TextColor3 = Color3.fromRGB(160, 160, 160)
+tweenSpeedLbl.Font = Enum.Font.Gotham
+tweenSpeedLbl.TextSize = 12
+tweenSpeedLbl.TextXAlignment = Enum.TextXAlignment.Left
+tweenSpeedLbl.Parent = content
+
+local tweenSpeedContainer = Instance.new("Frame")
+tweenSpeedContainer.Size = UDim2.new(0, 155, 0, 30)
+tweenSpeedContainer.Position = UDim2.new(0, 102, 0, 340)
+tweenSpeedContainer.BackgroundTransparency = 1
+tweenSpeedContainer.Parent = content
+
+local tsMinus = Instance.new("TextButton")
+tsMinus.Size = UDim2.new(0, 40, 1, 0); tsMinus.Position = UDim2.new(0, 0, 0, 0)
+tsMinus.BackgroundColor3 = Color3.fromRGB(15, 15, 15); tsMinus.Text = "-"
+tsMinus.TextColor3 = Color3.fromRGB(210, 210, 210); tsMinus.Font = Enum.Font.Gotham; tsMinus.TextSize = 18
+tsMinus.BorderSizePixel = 0; tsMinus.Parent = tweenSpeedContainer
+Instance.new("UICorner", tsMinus).CornerRadius = UDim.new(0, 6)
+
+local tsLbl = Instance.new("TextLabel")
+tsLbl.Size = UDim2.new(0, 50, 1, 0); tsLbl.Position = UDim2.new(0, 46, 0, 0)
+tsLbl.BackgroundColor3 = Color3.fromRGB(11, 11, 11); tsLbl.Text = tostring(npcTweenSpeed)
+tsLbl.TextColor3 = Color3.fromRGB(210, 210, 210); tsLbl.Font = Enum.Font.Gotham; tsLbl.TextSize = 16
+tsLbl.Parent = tweenSpeedContainer
+Instance.new("UICorner", tsLbl).CornerRadius = UDim.new(0, 6)
+
+local tsPlus = Instance.new("TextButton")
+tsPlus.Size = UDim2.new(0, 40, 1, 0); tsPlus.Position = UDim2.new(0, 102, 0, 0)
+tsPlus.BackgroundColor3 = Color3.fromRGB(15, 15, 15); tsPlus.Text = "+"
+tsPlus.TextColor3 = Color3.fromRGB(210, 210, 210); tsPlus.Font = Enum.Font.Gotham; tsPlus.TextSize = 18
+tsPlus.BorderSizePixel = 0; tsPlus.Parent = tweenSpeedContainer
+Instance.new("UICorner", tsPlus).CornerRadius = UDim.new(0, 6)
+
+-- Binds
+local bindsHeader = Instance.new("TextButton")
+bindsHeader.Size = UDim2.new(1, -22, 0, 22)
+bindsHeader.Position = UDim2.new(0, 11, 0, 380)
+bindsHeader.BackgroundTransparency = 1
+bindsHeader.Text = "binds (click to change; backspace = unbound)"
+bindsHeader.TextColor3 = Color3.fromRGB(200, 200, 200)
+bindsHeader.Font = Enum.Font.GothamBold
+bindsHeader.TextSize = 11
+bindsHeader.TextXAlignment = Enum.TextXAlignment.Left
+bindsHeader.Parent = content
+
+local underline = Instance.new("Frame")
+underline.Size = UDim2.new(0, 220, 0, 1)
+underline.Position = UDim2.new(0, 11, 0, 401)
+underline.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+underline.BorderSizePixel = 0
+underline.Parent = content
+
+local uiToggleHint = Instance.new("TextButton")
+uiToggleHint.Size = UDim2.new(1, -22, 0, 14)
+uiToggleHint.Position = UDim2.new(0, 11, 0, 407)
+uiToggleHint.BackgroundTransparency = 1
+uiToggleHint.TextColor3 = Color3.fromRGB(45, 45, 45)
+uiToggleHint.Font = Enum.Font.Gotham
+uiToggleHint.TextSize = 10
+uiToggleHint.Text = "toggle gui visibility · unbound"
+uiToggleHint.TextXAlignment = Enum.TextXAlignment.Left
+uiToggleHint.Parent = content
+
+local flightHint = Instance.new("TextButton")
+flightHint.Size = UDim2.new(1, -22, 0, 14)
+flightHint.Position = UDim2.new(0, 11, 0, 424)
+flightHint.BackgroundTransparency = 1
+flightHint.TextColor3 = Color3.fromRGB(45, 45, 45)
+flightHint.Font = Enum.Font.Gotham
+flightHint.TextSize = 10
+flightHint.Text = "flight key · unbound"
+flightHint.TextXAlignment = Enum.TextXAlignment.Left
+flightHint.Parent = content
+
+local npcTpHint = Instance.new("TextButton")
+npcTpHint.Size = UDim2.new(1, -22, 0, 14)
+npcTpHint.Position = UDim2.new(0, 11, 0, 441)
+npcTpHint.BackgroundTransparency = 1
+npcTpHint.TextColor3 = Color3.fromRGB(45, 45, 45)
+npcTpHint.Font = Enum.Font.Gotham
+npcTpHint.TextSize = 10
+npcTpHint.Text = "npc tp key · unbound"
+npcTpHint.TextXAlignment = Enum.TextXAlignment.Left
+npcTpHint.Parent = content
+
+local hintLbl = Instance.new("TextButton")
+hintLbl.Size = UDim2.new(1, -22, 0, 14)
+hintLbl.Position = UDim2.new(0, 11, 0, 458)
+hintLbl.BackgroundTransparency = 1
+hintLbl.TextColor3 = Color3.fromRGB(45, 45, 45)
+hintLbl.Font = Enum.Font.Gotham
+hintLbl.TextSize = 10
+hintLbl.Text = "kill aura key · unbound"
+hintLbl.TextXAlignment = Enum.TextXAlignment.Left
+hintLbl.Parent = content
+
+-- ============================================================
+-- drag + minimize
+-- ============================================================
+local dragging, dragInput, dragStart, startPos
+bar.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = i.Position
+        startPos = frame.Position
+        i.Changed:Connect(function()
+            if i.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+bar.InputChanged:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseMovement then dragInput = i end
+end)
+UserInputService.InputChanged:Connect(function(i)
+    if i == dragInput and dragging then
+        local d = i.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+    end
+end)
+
+local minimized = false
+local originalSize = frame.Size
+minimizeBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        frame.Size = UDim2.new(0, 280, 0, 32)
+        content.Visible = false
+        minimizeBtn.Text = "+"
+    else
+        frame.Size = originalSize
+        content.Visible = true
+        minimizeBtn.Text = "−"
+    end
+end)
+
+-- ============================================================
+-- LOGIC
+-- ============================================================
+local enabled = true
+local loopThread = nil
+local RegisterHit, RegisterAttack
+
+task.spawn(function()
+    pcall(function()
+        local net = ReplicatedStorage:WaitForChild("Modules", 15):WaitForChild("Net", 15)
+        RegisterHit = net["RE/RegisterHit"]
+        RegisterAttack = net["RE/RegisterAttack"]
+    end)
+end)
+
+local function getTargets()
+    local myChar = LocalPlayer.Character
+    local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    if not myHRP then return {} end
+    local targets = {}
+    if CONFIG.HitNPCs then
+        local ef = Workspace:FindFirstChild("Enemies")
+        if ef then
+            for _, npc in pairs(ef:GetChildren()) do
+                local hum = npc:FindFirstChild("Humanoid")
+                local hrp = npc:FindFirstChild("HumanoidRootPart")
+                if hum and hrp and hum.Health > 0 and (hrp.Position - myHRP.Position).Magnitude <= CONFIG.Range then
+                    table.insert(targets, npc)
+                end
+            end
+        end
+    end
+    if CONFIG.HitPlayers then
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr == LocalPlayer then continue end
+            local char = plr.Character
+            if char then
+                local hum = char:FindFirstChild("Humanoid")
+                local hrp = char:FindFirstChild("HumanoidRootPart")
+                if hum and hrp and hum.Health > 0 and (hrp.Position - myHRP.Position).Magnitude <= CONFIG.Range then
+                    table.insert(targets, char)
+                end
+            end
+        end
+    end
+    return targets
+end
+
+local function attackTargets(targets)
+    if not RegisterHit or not RegisterAttack then return end
+    pcall(function()
+        local all = {}
+        for _, c in pairs(targets) do
+            local h = c:FindFirstChild("Head")
+            if h then table.insert(all, {c, h}) end
+        end
+        if #all == 0 then return end
+        RegisterAttack:FireServer(0)
+        RegisterHit:FireServer(all[1][2], all)
+    end)
+end
+
+local function startLoop()
+    if loopThread then return end
+    loopThread = task.spawn(function()
+        while enabled do
+            task.wait(CONFIG.AttackDelay)
+            attackTargets(getTargets())
+        end
+    end)
+end
+
+local function setEnabled(val)
+    enabled = val
+    if val then
+        toggleBtn.Text = "on"
+        toggleBtn.TextColor3 = Color3.fromRGB(210, 210, 210)
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+        ts.Color = Color3.fromRGB(50, 50, 50)
+        startLoop()
+    else
+        toggleBtn.Text = "off"
+        toggleBtn.TextColor3 = Color3.fromRGB(55, 55, 55)
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(11, 11, 11)
+        ts.Color = Color3.fromRGB(22, 22, 22)
+        if loopThread then loopThread = nil end
+    end
+end
+
+toggleBtn.MouseButton1Click:Connect(function() setEnabled(not enabled) end)
+
+-- Flight
+local speeds = 1
+local isFlightActive = false
+local activeFlightCoroutine, activeWalkingThreads, activeBodyGyro, activeBodyVelocity = nil, {}, nil, nil
+
+local function fullCleanup()
+    if activeFlightCoroutine then pcall(function() coroutine.close(activeFlightCoroutine) end) activeFlightCoroutine = nil end
+    for _, t in pairs(activeWalkingThreads) do pcall(function() coroutine.close(t) end) end
+    activeWalkingThreads = {}
+    if activeBodyGyro then activeBodyGyro:Destroy() activeBodyGyro = nil end
+    if activeBodyVelocity then activeBodyVelocity:Destroy() activeBodyVelocity = nil end
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+        local hum = char.Humanoid
+        for _, s in pairs(Enum.HumanoidStateType:GetEnumItems()) do hum:SetStateEnabled(s, true) end
+        hum:ChangeState(Enum.HumanoidStateType.RunningNoPhysics)
+        hum.PlatformStand = false
+    end
+    if char and char:FindFirstChild("Animate") then char.Animate.Disabled = false end
+    isFlightActive = false
+end
+
+local function startFlight()
+    if isFlightActive then return end
+    isFlightActive = true
+
+    for i = 1, speeds do
+        local t = coroutine.create(function()
+            while isFlightActive do
+                RunService.Heartbeat:Wait()
+                local chr = LocalPlayer.Character
+                local hum = chr and chr:FindFirstChildWhichIsA("Humanoid")
+                if chr and hum and hum.MoveDirection.Magnitude > 0 then
+                    chr:TranslateBy(hum.MoveDirection)
+                end
+            end
+        end)
+        table.insert(activeWalkingThreads, t)
+        coroutine.resume(t)
+    end
+
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Animate") then char.Animate.Disabled = true end
+
+    activeFlightCoroutine = coroutine.create(function()
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if not hum then return end
+        local root = hum.RigType == Enum.HumanoidRigType.R6 and char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+        if not root then return end
+
+        activeBodyGyro = Instance.new("BodyGyro", root)
+        activeBodyGyro.P = 9e4
+        activeBodyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        activeBodyGyro.CFrame = root.CFrame
+
+        activeBodyVelocity = Instance.new("BodyVelocity", root)
+        activeBodyVelocity.Velocity = Vector3.new(0, 0.1, 0)
+        activeBodyVelocity.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+
+        hum.PlatformStand = true
+
+        local ctrl, lastctrl = {f=0,b=0,l=0,r=0}, {f=0,b=0,l=0,r=0}
+        local maxspeed, currentSpeed = 16, 0
+
+        while isFlightActive and char and hum.Health > 0 do
+            RunService.RenderStepped:Wait()
+            ctrl.f = UserInputService:IsKeyDown(Enum.KeyCode.W) and 1 or 0
+            ctrl.b = UserInputService:IsKeyDown(Enum.KeyCode.S) and -1 or 0
+            ctrl.l = UserInputService:IsKeyDown(Enum.KeyCode.A) and -1 or 0
+            ctrl.r = UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0
+
+            if ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0 then
+                currentSpeed = currentSpeed + 0.2 + (currentSpeed / maxspeed)
+                if currentSpeed > maxspeed then currentSpeed = maxspeed end
+            elseif currentSpeed ~= 0 then
+                currentSpeed = currentSpeed - 0.5
+                if currentSpeed < 0 then currentSpeed = 0 end
+            end
+
+            if (ctrl.l + ctrl.r) ~= 0 or (ctrl.f + ctrl.b) ~= 0 then
+                local camera = Workspace.CurrentCamera
+                activeBodyVelocity.Velocity = ((camera.CFrame.LookVector * (ctrl.f + ctrl.b)) + ((camera.CFrame * CFrame.new(ctrl.l + ctrl.r, (ctrl.f + ctrl.b) * 0.2, 0).Position - camera.CFrame.Position))) * currentSpeed
+                lastctrl = {f = ctrl.f, b = ctrl.b, l = ctrl.l, r = ctrl.r}
+            elseif currentSpeed ~= 0 then
+                local camera = Workspace.CurrentCamera
+                activeBodyVelocity.Velocity = ((camera.CFrame.LookVector * (lastctrl.f + lastctrl.b)) + ((camera.CFrame * CFrame.new(lastctrl.l + lastctrl.r, (lastctrl.f + lastctrl.b) * 0.2, 0).Position - camera.CFrame.Position))) * currentSpeed
+            else
+                activeBodyVelocity.Velocity = Vector3.new(0, 0, 0)
+            end
+
+            activeBodyGyro.CFrame = Workspace.CurrentCamera.CFrame * CFrame.Angles(-math.rad((ctrl.f + ctrl.b) * 30 * currentSpeed / maxspeed), 0, 0)
+        end
+        fullCleanup()
+    end)
+    coroutine.resume(activeFlightCoroutine)
+end
+
+local function toggleFlight()
+    if isFlightActive then
+        fullCleanup()
+        flightToggleBtn.Text = "start flight"
+        flightToggleBtn.TextColor3 = Color3.fromRGB(210, 210, 210)
+        flightToggleBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    else
+        startFlight()
+        flightToggleBtn.Text = "stop flight"
+        flightToggleBtn.TextColor3 = Color3.fromRGB(100, 255, 100)
+        flightToggleBtn.BackgroundColor3 = Color3.fromRGB(20, 40, 20)
+    end
+end
+
+flightToggleBtn.MouseButton1Click:Connect(toggleFlight)
+plus.MouseButton1Click:Connect(function() speeds += 1; speedLbl.Text = tostring(speeds) end)
+mine.MouseButton1Click:Connect(function() if speeds > 1 then speeds -= 1; speedLbl.Text = tostring(speeds) end end)
+
+-- NPC TP
+local npcTpEnabled = false
+local npcTpConnection = nil
+
+local function getClosestNpc()
+    local char = LocalPlayer.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return nil end
+    local closest, dist = nil, math.huge
+    local container = Workspace:FindFirstChild("Enemies") or Workspace
+    for _, obj in pairs(container:GetDescendants()) do
+        if obj:FindFirstChild("Humanoid") and obj:FindFirstChild("HumanoidRootPart") and obj.Humanoid.Health > 0 then
+            local d = (obj.HumanoidRootPart.Position - hrp.Position).Magnitude
+            if d < dist and d < 1200 then
+                dist = d
+                closest = obj
+            end
+        end
+    end
+    return closest
+end
+
+local function updateNpcTp()
+    if not npcTpEnabled then return end
+    local char = LocalPlayer.Character
+    local myHrp = char and char:FindFirstChild("HumanoidRootPart")
+    if not myHrp then return end
+    local target = getClosestNpc()
+    if not target or not target:FindFirstChild("HumanoidRootPart") then return end
+
+    local targetHrp = target.HumanoidRootPart
+    local offset = Vector3.new(0, npcDistance, 0)
+    if npcMode == "below" then offset = Vector3.new(0, -npcDistance, 0)
+    elseif npcMode == "orbit" then
+        local angle = tick() * 3
+        offset = Vector3.new(math.sin(angle) * npcDistance, 10, math.cos(angle) * npcDistance)
+    end
+
+    local targetCFrame = CFrame.new(targetHrp.Position + offset, targetHrp.Position)
+
+    if npcTweenEnabled then
+        local tweenInfo = TweenInfo.new(npcTweenSpeed, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        TweenService:Create(myHrp, tweenInfo, {CFrame = targetCFrame}):Play()
+    else
+        myHrp.CFrame = targetCFrame
+    end
+end
+
+local function toggleNpcTp(val)
+    npcTpEnabled = val
+    if val then
+        npcToggleBtn.Text = "on"
+        npcToggleBtn.TextColor3 = Color3.fromRGB(210, 210, 210)
+        npcToggleBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+        if not npcTpConnection then npcTpConnection = RunService.Heartbeat:Connect(updateNpcTp) end
+    else
+        npcToggleBtn.Text = "off"
+        npcToggleBtn.TextColor3 = Color3.fromRGB(55, 55, 55)
+        npcToggleBtn.BackgroundColor3 = Color3.fromRGB(11, 11, 11)
+        if npcTpConnection then npcTpConnection:Disconnect() npcTpConnection = nil end
+    end
+end
+
+npcToggleBtn.MouseButton1Click:Connect(function() toggleNpcTp(not npcTpEnabled) end)
+
+npcModeLbl.MouseButton1Click:Connect(function()
+    if npcMode == "above" then npcMode = "below"
+    elseif npcMode == "below" then npcMode = "orbit"
+    else npcMode = "above" end
+    npcModeLbl.Text = "mode: " .. npcMode
+end)
+
+distMinus.MouseButton1Click:Connect(function()
+    if npcDistance > 5 then npcDistance -= 5; distLbl.Text = tostring(npcDistance) end
+end)
+distPlus.MouseButton1Click:Connect(function()
+    if npcDistance < 200 then npcDistance += 5; distLbl.Text = tostring(npcDistance) end
+end)
+
+tweenToggle.MouseButton1Click:Connect(function()
+    npcTweenEnabled = not npcTweenEnabled
+    tweenToggle.Text = npcTweenEnabled and "on" or "off"
+end)
+
+tsMinus.MouseButton1Click:Connect(function()
+    if npcTweenSpeed > 0.1 then npcTweenSpeed -= 0.1; tsLbl.Text = string.format("%.1f", npcTweenSpeed) end
+end)
+tsPlus.MouseButton1Click:Connect(function()
+    if npcTweenSpeed < 3 then npcTweenSpeed += 0.1; tsLbl.Text = string.format("%.1f", npcTweenSpeed) end
+end)
+
+-- ============================================================
+-- INPUT + CLOSE + KEYBINDS
+-- ============================================================
+local rebindingTarget = nil
+
+local function startRebinding(target)
+    rebindingTarget = target
+    if target == "ui" then
+        uiToggleHint.Text = "rebinding..."
+    elseif target == "flight" then
+        flightHint.Text = "rebinding..."
+    elseif target == "npc" then
+        npcTpHint.Text = "rebinding..."
+    elseif target == "ka" then
+        hintLbl.Text = "rebinding..."
+    end
+end
+
+local currentFlightKey = nil
+
+local inputConnection = UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    local key = input.KeyCode
+
+    if rebindingTarget then
+        local oldTarget = rebindingTarget
+        if key == Enum.KeyCode.Backspace then
+            if rebindingTarget == "ui" then
+                CONFIG.UIToggleKey = nil
+                uiToggleHint.Text = "toggle gui visibility · unbound"
+            elseif rebindingTarget == "flight" then
+                currentFlightKey = nil
+                flightHint.Text = "flight key · unbound"
+            elseif rebindingTarget == "npc" then
+                CONFIG.NpcTpKey = nil
+                npcTpHint.Text = "npc tp key · unbound"
+            elseif rebindingTarget == "ka" then
+                CONFIG.ToggleKey = nil
+                hintLbl.Text = "kill aura key · unbound"
+            end
+        else
+            -- Check for overlap
+            local newKeyName = tostring(key):gsub("Enum.KeyCode.", "")
+            local isOverlap = false
+
+            if CONFIG.UIToggleKey and CONFIG.UIToggleKey == key and rebindingTarget ~= "ui" then isOverlap = true end
+            if CONFIG.NpcTpKey and CONFIG.NpcTpKey == key and rebindingTarget ~= "npc" then isOverlap = true end
+            if CONFIG.ToggleKey and CONFIG.ToggleKey == key and rebindingTarget ~= "ka" then isOverlap = true end
+            if currentFlightKey and currentFlightKey == newKeyName and rebindingTarget ~= "flight" then isOverlap = true end
+
+            if isOverlap then
+                StarterGui:SetCore("SendNotification", {
+                    Title = "Conflict";
+                    Text = "Key already bound!";
+                    Duration = 2
+                })
+                -- Reset the rebinding text
+                if oldTarget == "ui" then
+                    uiToggleHint.Text = "toggle gui visibility · unbound"
+                elseif oldTarget == "flight" then
+                    flightHint.Text = "flight key · unbound"
+                elseif oldTarget == "npc" then
+                    npcTpHint.Text = "npc tp key · unbound"
+                elseif oldTarget == "ka" then
+                    hintLbl.Text = "kill aura key · unbound"
+                end
+                rebindingTarget = nil
+                return
+            end
+
+            if rebindingTarget == "ui" then
+                CONFIG.UIToggleKey = key
+                uiToggleHint.Text = "toggle gui visibility · " .. newKeyName
+            elseif rebindingTarget == "flight" then
+                currentFlightKey = newKeyName
+                flightHint.Text = "flight key · " .. newKeyName
+            elseif rebindingTarget == "npc" then
+                CONFIG.NpcTpKey = key
+                npcTpHint.Text = "npc tp key · " .. newKeyName
+            elseif rebindingTarget == "ka" then
+                CONFIG.ToggleKey = key
+                hintLbl.Text = "kill aura key · " .. newKeyName
+            end
+        end
+        rebindingTarget = nil
+        return
+    end
+
+    if CONFIG.ToggleKey and key == CONFIG.ToggleKey then setEnabled(not enabled)
+    elseif CONFIG.UIToggleKey and key == CONFIG.UIToggleKey then gui.Enabled = not gui.Enabled
+    elseif CONFIG.NpcTpKey and key == CONFIG.NpcTpKey then toggleNpcTp(not npcTpEnabled)
+    elseif currentFlightKey and tostring(key):gsub("Enum.KeyCode.", "") == currentFlightKey then toggleFlight() end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    if npcTpConnection then npcTpConnection:Disconnect() end
+    if inputConnection then inputConnection:Disconnect() end
+    gui:Destroy()
+end)
+
+-- Bind clicks
+uiToggleHint.MouseButton1Click:Connect(function() startRebinding("ui") end)
+flightHint.MouseButton1Click:Connect(function() startRebinding("flight") end)
+npcTpHint.MouseButton1Click:Connect(function() startRebinding("npc") end)
+hintLbl.MouseButton1Click:Connect(function() startRebinding("ka") end)
+
+startLoop()
+print("hunter's script gui loaded")
